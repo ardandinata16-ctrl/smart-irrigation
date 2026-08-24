@@ -1,0 +1,244 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Monitoring | Smart Irrigation
+{% endblock %}
+
+{% block page_title %}
+Monitoring Realtime
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<div class="row g-4">
+
+    <!-- Kelembapan -->
+
+    <div class="col-lg-4">
+
+        <div class="stat-card green">
+
+            <i class="bi bi-moisture"></i>
+
+            <h2 id="kelembapan">
+
+                0%
+
+            </h2>
+
+            <p>Kelembapan Tanah</p>
+
+            <div class="progress mt-3">
+
+                <div
+                    id="progress"
+                    class="progress-bar bg-light text-dark"
+                    style="width:0%">
+
+                    0%
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Status Pompa -->
+
+    <div class="col-lg-4">
+
+        <div class="stat-card blue">
+
+            <i class="bi bi-droplet-half"></i>
+
+            <h2 id="statusPompa">
+
+                OFF
+
+            </h2>
+
+            <p>Status Pompa</p>
+
+        </div>
+
+    </div>
+
+    <!-- Waktu -->
+
+    <div class="col-lg-4">
+
+        <div class="stat-card orange">
+
+            <i class="bi bi-clock-history"></i>
+
+            <h5 id="waktu">
+
+                -
+
+            </h5>
+
+            <p>Update Terakhir</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<br>
+
+<div class="card">
+
+<div class="card-header bg-success text-white">
+
+<h5 class="mb-0">
+
+Monitoring Sensor
+
+</h5>
+
+</div>
+
+<div class="card-body">
+
+<table class="table table-bordered">
+
+<thead>
+
+<tr>
+
+<th>Kelembapan</th>
+<th>Status Pompa</th>
+<th>Waktu</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td id="tbKelembapan">
+
+0%
+
+</td>
+
+<td id="tbStatus">
+
+OFF
+
+</td>
+
+<td id="tbWaktu">
+
+-
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}
+
+{% block script %}
+
+<script>
+
+async function loadMonitoring(){
+
+    try{
+
+        const response = await fetch("/api/dashboard");
+
+        const data = await response.json();
+
+        // ==========================
+        // CARD
+        // ==========================
+
+        document.getElementById("kelembapan").innerHTML =
+        data.kelembapan + "%";
+
+        document.getElementById("statusPompa").innerHTML =
+        data.status_pompa;
+
+        document.getElementById("waktu").innerHTML =
+        data.waktu;
+
+        // ==========================
+        // PROGRESS BAR
+        // ==========================
+
+        const progress =
+        document.getElementById("progress");
+
+        progress.style.width =
+        data.kelembapan + "%";
+
+        progress.innerHTML =
+        data.kelembapan + "%";
+
+        // ==========================
+        // STATUS POMPA
+        // ==========================
+
+        const status =
+        document.getElementById("statusPompa");
+
+        if(data.status_pompa=="ON"){
+
+            status.style.color="#00ff99";
+
+        }else{
+
+            status.style.color="#ff5252";
+
+        }
+
+        // ==========================
+        // TABLE
+        // ==========================
+
+        document.getElementById("tbKelembapan").innerHTML =
+        data.kelembapan + "%";
+
+        document.getElementById("tbStatus").innerHTML =
+        data.status_pompa;
+
+        document.getElementById("tbWaktu").innerHTML =
+        data.waktu;
+
+    }
+
+    catch(err){
+
+        console.log(err);
+
+    }
+
+}
+
+// pertama kali dijalankan
+loadMonitoring();
+
+// update setiap 2 detik
+setInterval(loadMonitoring,2000);
+
+</script>
+
+{% endblock %}

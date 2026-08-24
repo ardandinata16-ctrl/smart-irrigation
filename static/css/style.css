@@ -1,0 +1,420 @@
+/* ==========================================
+   SMART IRRIGATION
+   STYLE.CSS
+========================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#eef4ef;
+    color:#2f3e46;
+}
+
+/*================ LOGIN ================*/
+
+.login-page{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+
+    background:linear-gradient(135deg,#2e7d32,#43a047,#66bb6a);
+}
+
+.login-card{
+
+    width:420px;
+    max-width:100%;
+
+    background:rgba(255,255,255,.95);
+
+    border-radius:25px;
+
+    padding:40px;
+
+    box-shadow:0 20px 40px rgba(0,0,0,.15);
+
+}
+
+.login-logo{
+
+    width:90px;
+    height:90px;
+
+    margin:auto;
+
+    border-radius:50%;
+
+    background:#e8f5e9;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:45px;
+
+    margin-bottom:20px;
+
+}
+
+.login-btn{
+
+    height:50px;
+
+    font-size:17px;
+
+    border-radius:12px;
+
+    transition:.3s;
+
+}
+
+.login-btn:hover{
+
+    transform:translateY(-3px);
+
+}
+
+.form-control{
+
+    height:48px;
+
+}
+
+.input-group-text{
+
+    background:#fff;
+
+}
+
+/*================ WRAPPER ================*/
+
+.wrapper{
+
+    display:flex;
+
+    min-height:100vh;
+
+}
+
+/*================ SIDEBAR ================*/
+
+.sidebar{
+
+    width:260px;
+
+    background:#1b4332;
+
+    color:white;
+
+    position:fixed;
+
+    top:0;
+    left:0;
+    bottom:0;
+
+    padding:25px;
+
+}
+
+.logo{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+}
+
+.logo-icon{
+
+    width:55px;
+
+    height:55px;
+
+    border-radius:50%;
+
+    background:#2d6a4f;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:28px;
+
+}
+
+.logo h4{
+
+    margin:0;
+
+    font-weight:700;
+
+}
+
+.logo span{
+
+    color:#b7e4c7;
+
+}
+
+.sidebar hr{
+
+    border-color:rgba(255,255,255,.2);
+
+    margin:25px 0;
+
+}
+
+.menu{
+
+    list-style:none;
+
+    padding:0;
+
+}
+
+.menu li{
+
+    margin-bottom:12px;
+
+}
+
+.menu a{
+
+    text-decoration:none;
+
+    color:white;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    padding:14px;
+
+    border-radius:12px;
+
+    transition:.3s;
+
+}
+
+.menu a:hover{
+
+    background:#2d6a4f;
+
+    padding-left:20px;
+
+}
+
+/*================ CONTENT ================*/
+
+.content{
+
+    margin-left:260px;
+
+    width:100%;
+
+    padding:30px;
+
+}
+
+/*================ CARD ================*/
+
+.card{
+
+    border:none;
+
+    border-radius:20px;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.stat-card{
+
+    color:white;
+
+    padding:25px;
+
+    border-radius:20px;
+
+}
+
+.green{
+
+    background:linear-gradient(135deg,#2e7d32,#43a047);
+
+}
+
+.blue{
+
+    background:linear-gradient(135deg,#1565c0,#42a5f5);
+
+}
+
+.orange{
+
+    background:linear-gradient(135deg,#ef6c00,#ffa726);
+
+}
+
+.red{
+
+    background:linear-gradient(135deg,#c62828,#ef5350);
+
+}
+
+.stat-card i{
+
+    font-size:45px;
+
+}
+
+.stat-card h2{
+
+    margin-top:15px;
+
+    font-weight:700;
+
+}
+
+.stat-card p{
+
+    margin:0;
+
+}
+
+/*================ TABLE ================*/
+
+.table{
+
+    background:white;
+
+}
+
+.table thead{
+
+    background:#2e7d32;
+
+    color:white;
+
+}
+
+/*================ CHART ================*/
+
+.chart-box{
+
+    background:white;
+
+    border-radius:20px;
+
+    padding:20px;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+    height:420px;
+
+    position:relative;
+
+}
+/* ========================= chrat.canvas ================*/
+.chart-box canvas{
+
+    width:100% !important;
+
+    height:360px !important;
+
+}
+/*================ BUTTON ================*/
+
+.btn-success{
+
+    background:#2e7d32;
+
+    border:none;
+
+}
+
+.btn-success:hover{
+
+    background:#1b5e20;
+
+}
+
+/*================ ALERT ================*/
+
+.alert{
+
+    border-radius:12px;
+
+}
+
+/*================ RESPONSIVE ================*/
+
+@media(max-width:991px){
+
+.sidebar{
+
+    width:80px;
+
+}
+
+.logo h4,
+.logo span{
+
+    display:none;
+
+}
+
+.menu a{
+
+    justify-content:center;
+
+}
+
+.menu a span{
+
+    display:none;
+
+}
+
+.content{
+
+    margin-left:80px;
+
+}
+
+}
+
+@media(max-width:768px){
+
+.sidebar{
+
+    display:none;
+
+}
+
+.content{
+
+    margin-left:0;
+
+}
+
+.login-card{
+
+    padding:25px;
+
+}
+
+}

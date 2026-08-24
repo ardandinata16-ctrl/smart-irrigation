@@ -1,0 +1,415 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Riwayat Monitoring
+{% endblock %}
+
+{% block page_title %}
+Riwayat Monitoring
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ================= STATISTIK ================= -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card blue">
+
+                <i class="bi bi-database-fill"></i>
+
+                <h2>
+                    {{ total_data }}
+                </h2>
+
+                <p>Total Data Monitoring</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card green">
+
+                <i class="bi bi-droplet-fill"></i>
+
+                <h2 id="totalOn">
+                    0
+                </h2>
+
+                <p>Total Pompa ON</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card red">
+
+                <i class="bi bi-power"></i>
+
+                <h2 id="totalOff">
+                    0
+                </h2>
+
+                <p>Total Pompa OFF</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stat-card orange">
+
+                <i class="bi bi-moisture"></i>
+
+                <h2 id="avgKelembapan">
+                    0%
+                </h2>
+
+                <p>Rata-rata Kelembapan</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= TABEL ================= -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+
+            <h4 class="mb-0">
+
+                <i class="bi bi-clock-history"></i>
+
+                Riwayat Monitoring Sensor
+
+            </h4>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- ================= SEARCH ================= -->
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="Cari ID, kelembapan, status, atau waktu...">
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= TABLE ================= -->
+
+            <div class="table-responsive">
+
+                <table
+                    id="historyTable"
+                    class="table table-hover table-striped">
+
+                    <thead class="table-success">
+
+                        <tr>
+
+                            <th>ID</th>
+                            <th>Kelembapan</th>
+                            <th>Status Pompa</th>
+                            <th>Waktu</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% if sensor %}
+
+                            {% for data in sensor %}
+
+                            <tr
+                                data-status="{{ data.status_pompa }}"
+                                data-kelembapan="{{ data.kelembapan }}">
+
+                                <td>
+                                    {{ data.id }}
+                                </td>
+
+                                <td>
+                                    {{ data.kelembapan }}%
+                                </td>
+
+                                <td>
+
+                                    {% if data.status_pompa == "ON" %}
+
+                                    <span class="badge bg-success">
+                                        ON
+                                    </span>
+
+                                    {% else %}
+
+                                    <span class="badge bg-danger">
+                                        OFF
+                                    </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ data.waktu }}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="4"
+                                    class="text-center text-muted">
+
+                                    Belum ada data monitoring.
+
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================= PAGINATION ================= -->
+
+            {% if total_pages > 1 %}
+
+            <nav class="mt-4">
+
+                <ul class="pagination justify-content-center">
+
+                    <!-- Previous -->
+
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}">
+
+                        {% if page > 1 %}
+
+                        <a
+                            class="page-link"
+                            href="{{ url_for('history', page=page-1) }}">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+
+                        </a>
+
+                        {% else %}
+
+                        <span class="page-link">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+
+                        </span>
+
+                        {% endif %}
+
+                    </li>
+
+
+                    <!-- NOMOR HALAMAN -->
+
+                    {% for p in range(1, total_pages + 1) %}
+
+                    <li class="page-item {% if p == page %}active{% endif %}">
+
+                        <a
+                            class="page-link"
+                            href="{{ url_for('history', page=p) }}">
+
+                            {{ p }}
+
+                        </a>
+
+                    </li>
+
+                    {% endfor %}
+
+
+                    <!-- NEXT -->
+
+                    <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+
+                        {% if page < total_pages %}
+
+                        <a
+                            class="page-link"
+                            href="{{ url_for('history', page=page+1) }}">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                        {% else %}
+
+                        <span class="page-link">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+
+                        </span>
+
+                        {% endif %}
+
+                    </li>
+
+                </ul>
+
+            </nav>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block script %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ================= STATISTIK =================
+
+    const rows = document.querySelectorAll(
+        "#historyTable tbody tr[data-status]"
+    );
+
+    let totalOn = 0;
+    let totalOff = 0;
+    let totalKelembapan = 0;
+    let jumlahData = 0;
+
+    rows.forEach(function (row) {
+
+        const status = row.dataset.status;
+
+        const kelembapan = parseFloat(
+            row.dataset.kelembapan
+        );
+
+        if (status === "ON") {
+
+            totalOn++;
+
+        } else if (status === "OFF") {
+
+            totalOff++;
+
+        }
+
+        if (!isNaN(kelembapan)) {
+
+            totalKelembapan += kelembapan;
+
+            jumlahData++;
+
+        }
+
+    });
+
+    document.getElementById(
+        "totalOn"
+    ).textContent = totalOn;
+
+    document.getElementById(
+        "totalOff"
+    ).textContent = totalOff;
+
+
+    if (jumlahData > 0) {
+
+        const rataRata =
+            totalKelembapan / jumlahData;
+
+        document.getElementById(
+            "avgKelembapan"
+        ).textContent =
+            rataRata.toFixed(1) + "%";
+
+    }
+
+
+    // ================= SEARCH RIWAYAT =================
+
+    const searchInput =
+        document.getElementById("searchInput");
+
+    searchInput.addEventListener(
+        "keyup",
+        function () {
+
+            const keyword =
+                searchInput.value.toLowerCase();
+
+            rows.forEach(function (row) {
+
+                const text =
+                    row.textContent.toLowerCase();
+
+                if (text.includes(keyword)) {
+
+                    row.style.display = "";
+
+                } else {
+
+                    row.style.display = "none";
+
+                }
+
+            });
+
+        }
+    );
+
+});
+
+</script>
+
+{% endblock %}

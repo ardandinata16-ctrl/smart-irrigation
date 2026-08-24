@@ -1,0 +1,231 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Pengaturan | Smart Irrigation
+{% endblock %}
+
+{% block page_title %}
+Pengaturan Sistem
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <!-- FORM PENGATURAN -->
+
+        <div class="col-lg-8">
+
+            <div class="card">
+
+                <div class="card-header bg-success text-white">
+
+                    <h5 class="m-0">
+
+                        <i class="bi bi-gear-fill"></i>
+
+                        Pengaturan Kelembapan Otomatis
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+
+                        <!-- BATAS MINIMUM -->
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold">
+
+                                <i class="bi bi-arrow-down-circle"></i>
+
+                                Batas Minimum Kelembapan
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <input
+                                    type="number"
+                                    name="batas_min"
+                                    class="form-control"
+                                    min="0"
+                                    max="100"
+                                    value="{{ setting.batas_min }}"
+                                    required>
+
+                                <span class="input-group-text">
+
+                                    %
+
+                                </span>
+
+                            </div>
+
+                            <small class="text-muted">
+
+                                Jika kelembapan berada di bawah atau sama dengan batas minimum,
+                                sistem dapat menyalakan pompa.
+
+                            </small>
+
+                        </div>
+
+
+                        <!-- BATAS MAKSIMUM -->
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold">
+
+                                <i class="bi bi-arrow-up-circle"></i>
+
+                                Batas Maksimum Kelembapan
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <input
+                                    type="number"
+                                    name="batas_max"
+                                    class="form-control"
+                                    min="0"
+                                    max="100"
+                                    value="{{ setting.batas_max }}"
+                                    required>
+
+                                <span class="input-group-text">
+
+                                    %
+
+                                </span>
+
+                            </div>
+
+                            <small class="text-muted">
+
+                                Jika kelembapan mencapai batas maksimum,
+                                sistem dapat mematikan pompa.
+
+                            </small>
+
+                        </div>
+
+
+                        <!-- TOMBOL -->
+
+                        <div class="d-flex gap-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-success px-4">
+
+                                <i class="bi bi-save"></i>
+
+                                Simpan Pengaturan
+
+                            </button>
+
+                            <a
+                                href="{{ url_for('dashboard') }}"
+                                class="btn btn-secondary">
+
+                                <i class="bi bi-arrow-left"></i>
+
+                                Kembali
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- INFORMASI -->
+
+        <div class="col-lg-4 mt-4 mt-lg-0">
+
+            <div class="card h-100">
+
+                <div class="card-body p-4">
+
+                    <h5>
+
+                        <i class="bi bi-info-circle-fill text-success"></i>
+
+                        Cara Kerja Sistem
+
+                    </h5>
+
+                    <hr>
+
+                    <div class="mb-4">
+
+                        <h6 class="text-danger">
+
+                            <i class="bi bi-droplet-fill"></i>
+
+                            Pompa Menyala
+
+                        </h6>
+
+                        <p class="text-muted mb-0">
+
+                            Jika kelembapan tanah ≤
+                            <strong>
+
+                                {{ setting.batas_min }}%
+
+                            </strong>
+
+                        </p>
+
+                    </div>
+
+
+                    <div>
+
+                        <h6 class="text-success">
+
+                            <i class="bi bi-droplet-half"></i>
+
+                            Pompa Mati
+
+                        </h6>
+
+                        <p class="text-muted mb-0">
+
+                            Jika kelembapan tanah ≥
+                            <strong>
+
+                                {{ setting.batas_max }}%
+
+                            </strong>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
