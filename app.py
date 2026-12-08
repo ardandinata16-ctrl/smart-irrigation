@@ -11,8 +11,9 @@ from flask import (
 
 from flask_mysqldb import MySQL
 import MySQLdb.cursors
-
 from config import *
+
+import os
 
 app = Flask(__name__)
 
@@ -20,20 +21,31 @@ app = Flask(__name__)
 # KONFIGURASI
 # =====================================================
 
-app.secret_key = SECRET_KEY
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "kunci_rahasia_default"
+)
 
-app.config["MYSQL_HOST"] = MYSQL_HOST
-app.config["MYSQL_USER"] = MYSQL_USER
-app.config["MYSQL_PASSWORD"] = MYSQL_PASSWORD
-app.config["MYSQL_DB"] = MYSQL_DB
+app.config["MYSQL_HOST"] = "127.0.0.1"
+app.config["MYSQL_USER"] = "flask"
+app.config["MYSQL_PASSWORD"] = "flask123"
+app.config["MYSQL_DB"] = "smart_irrigation"
 
 mysql = MySQL(app)
+
+# =====================================================
+# STATUS KONTROL POMPA
+# =====================================================
+
+mode_pompa = "AUTO"
+perintah_manual = "OFF"
+
 
 # =====================================================
 # LOGIN
 # =====================================================
 
-@app.route("/", methods=["GET","POST"])
+@app.route("/", methods=["GET", "POST"])
 def login():
 
     if "login" in session:
@@ -49,34 +61,28 @@ def login():
         )
 
         cursor.execute("""
-
             SELECT *
-
             FROM users
-
             WHERE username=%s
-
             AND password=%s
-
-        """,(username,password))
+        """, (username, password))
 
         user = cursor.fetchone()
-
         cursor.close()
 
         if user:
 
-            session["login"]=True
-            session["id"]=user["id"]
-            session["nama"]=user["nama"]
-            session["username"]=user["username"]
-            session["role"]=user["role"]
+            session["login"] = True
+            session["id"] = user["id"]
+            session["nama"] = user["nama"]
+            session["username"] = user["username"]
+            session["role"] = user["role"]
 
-            flash("Login berhasil.","success")
+            flash("Login berhasil.", "success")
 
             return redirect(url_for("dashboard"))
 
-        flash("Username atau Password salah.","danger")
+        flash("Username atau Password salah.", "danger")
 
     return render_template("login.html")
 
@@ -89,7 +95,6 @@ def login():
 def dashboard():
 
     if "login" not in session:
-
         return redirect(url_for("login"))
 
     cursor = mysql.connection.cursor(
@@ -97,62 +102,53 @@ def dashboard():
     )
 
     # Data terbaru
-
     cursor.execute("""
-
         SELECT *
-
         FROM sensor_data
-
         ORDER BY id DESC
-
         LIMIT 1
-
     """)
 
     terbaru = cursor.fetchone()
 
-    # Semua data
-
+    # Semua data sensor
     cursor.execute("""
-
         SELECT *
-
         FROM sensor_data
-
         ORDER BY id DESC
-
     """)
 
     sensor = cursor.fetchall()
 
-    # Total data
-
+    # Total monitoring
     cursor.execute("""
-
         SELECT COUNT(*) AS total
-
         FROM sensor_data
-
     """)
 
     total = cursor.fetchone()["total"]
 
+    # Pengaturan kelembapan
+    cursor.execute("""
+        SELECT batas_min, batas_max
+        FROM settings
+        WHERE id=1
+    """)
+
+    setting = cursor.fetchone()
+
     cursor.close()
 
     return render_template(
-
         "dashboard.html",
-
         nama=session["nama"],
-
         terbaru=terbaru,
-
         sensor=sensor,
-
-        total=total
-
+        total=total,
+        setting=setting
     )
+
+
 # =====================================================
 # MONITORING
 # =====================================================
@@ -167,6 +163,8 @@ def monitoring():
         "monitoring.html",
         nama=session["nama"]
     )
+
+
 # =====================================================
 # RIWAYAT + PAGINATION
 # =====================================================
@@ -177,24 +175,18 @@ def history():
     if "login" not in session:
         return redirect(url_for("login"))
 
-    # Halaman saat ini
     page = request.args.get(
         "page",
         1,
         type=int
     )
 
-    # Jumlah data per halaman
     per_page = 10
-
-    # Hitung posisi data
     offset = (page - 1) * per_page
 
     cursor = mysql.connection.cursor(
         MySQLdb.cursors.DictCursor
     )
-
-    # ================= TOTAL DATA =================
 
     cursor.execute("""
         SELECT COUNT(*) AS total
@@ -202,45 +194,30 @@ def history():
     """)
 
     result = cursor.fetchone()
-
     total_data = result["total"]
-
-
-    # ================= AMBIL DATA =================
 
     cursor.execute("""
         SELECT *
         FROM sensor_data
         ORDER BY id DESC
         LIMIT %s OFFSET %s
-    """, (
-        per_page,
-        offset
-    ))
+    """, (per_page, offset))
 
     sensor = cursor.fetchall()
-
     cursor.close()
-
-
-    # ================= TOTAL HALAMAN =================
 
     total_pages = (
         total_data + per_page - 1
     ) // per_page
 
-
     return render_template(
         "history.html",
-
         sensor=sensor,
-
         page=page,
-
         total_pages=total_pages,
-
         total_data=total_data
     )
+
 
 # =====================================================
 # PENGATURAN
@@ -256,17 +233,10 @@ def settings():
         MySQLdb.cursors.DictCursor
     )
 
-    # ================= UPDATE =================
-
     if request.method == "POST":
 
-        batas_min = request.form.get(
-            "batas_min"
-        )
-
-        batas_max = request.form.get(
-            "batas_max"
-        )
+        batas_min = request.form.get("batas_min")
+        batas_max = request.form.get("batas_max")
 
         try:
 
@@ -280,9 +250,7 @@ def settings():
                     "danger"
                 )
 
-                return redirect(
-                    url_for("settings")
-                )
+                return redirect(url_for("settings"))
 
             if batas_max < 0 or batas_max > 100:
 
@@ -291,9 +259,7 @@ def settings():
                     "danger"
                 )
 
-                return redirect(
-                    url_for("settings")
-                )
+                return redirect(url_for("settings"))
 
             if batas_min >= batas_max:
 
@@ -302,23 +268,14 @@ def settings():
                     "danger"
                 )
 
-                return redirect(
-                    url_for("settings")
-                )
+                return redirect(url_for("settings"))
 
             cursor.execute("""
-
                 UPDATE settings
-
                 SET batas_min=%s,
                     batas_max=%s
-
                 WHERE id=1
-
-            """, (
-                batas_min,
-                batas_max
-            ))
+            """, (batas_min, batas_max))
 
             mysql.connection.commit()
 
@@ -327,9 +284,7 @@ def settings():
                 "success"
             )
 
-            return redirect(
-                url_for("settings")
-            )
+            return redirect(url_for("settings"))
 
         except ValueError:
 
@@ -338,32 +293,22 @@ def settings():
                 "danger"
             )
 
-            return redirect(
-                url_for("settings")
-            )
-
-
-    # ================= AMBIL DATA =================
+            return redirect(url_for("settings"))
 
     cursor.execute("""
-
         SELECT *
-
         FROM settings
-
         WHERE id=1
-
     """)
 
     setting = cursor.fetchone()
-
     cursor.close()
-
 
     return render_template(
         "settings.html",
         setting=setting
     )
+
 
 # =====================================================
 # LOGOUT
@@ -391,28 +336,23 @@ def api_status():
         cursor = mysql.connection.cursor()
 
         cursor.execute("SELECT 1")
-
         cursor.fetchone()
 
         cursor.close()
 
         return jsonify({
-
             "status": "success",
             "server": "online",
             "database": "connected",
             "api": "ready"
-
         })
 
     except Exception as e:
 
         return jsonify({
-
             "status": "error",
             "message": str(e)
-
-        }),500
+        }), 500
 
 
 # =====================================================
@@ -427,32 +367,22 @@ def api_latest():
     )
 
     cursor.execute("""
-
         SELECT *
-
         FROM sensor_data
-
         ORDER BY id DESC
-
         LIMIT 1
-
     """)
 
     data = cursor.fetchone()
-
     cursor.close()
 
     if data:
-
         return jsonify(data)
 
     return jsonify({
-
-        "status":"error",
-
-        "message":"Belum ada data."
-
-    }),404
+        "status": "error",
+        "message": "Belum ada data."
+    }), 404
 
 
 # =====================================================
@@ -467,20 +397,16 @@ def api_history():
     )
 
     cursor.execute("""
-
         SELECT *
-
         FROM sensor_data
-
         ORDER BY id DESC
-
     """)
 
     data = cursor.fetchall()
-
     cursor.close()
 
     return jsonify(data)
+
 
 # =====================================================
 # API DASHBOARD REALTIME
@@ -493,7 +419,6 @@ def api_dashboard():
         MySQLdb.cursors.DictCursor
     )
 
-    # Data terbaru
     cursor.execute("""
         SELECT *
         FROM sensor_data
@@ -503,7 +428,6 @@ def api_dashboard():
 
     terbaru = cursor.fetchone()
 
-    # Total monitoring
     cursor.execute("""
         SELECT COUNT(*) AS total
         FROM sensor_data
@@ -516,28 +440,19 @@ def api_dashboard():
     if terbaru:
 
         return jsonify({
-
             "kelembapan": terbaru["kelembapan"],
-
             "status_pompa": terbaru["status_pompa"],
-
             "waktu": str(terbaru["waktu"]),
-
             "total": total
-
         })
 
     return jsonify({
-
         "kelembapan": 0,
-
         "status_pompa": "OFF",
-
         "waktu": "-",
-
         "total": 0
-
     })
+
 
 # =====================================================
 # API SETTINGS
@@ -555,58 +470,129 @@ def api_settings():
         cursor.execute("""
             SELECT batas_min, batas_max
             FROM settings
-            WHERE id = 1
+            WHERE id=1
         """)
 
         setting = cursor.fetchone()
-
         cursor.close()
 
-        # Jika pengaturan belum ada
         if not setting:
 
             return jsonify({
-
                 "status": "error",
-
                 "message": "Pengaturan belum tersedia."
-
             }), 404
 
-
         return jsonify({
-
             "status": "success",
-
             "batas_min": setting["batas_min"],
-
             "batas_max": setting["batas_max"]
-
         })
 
     except Exception as e:
 
         return jsonify({
-
             "status": "error",
-
             "message": str(e)
-
         }), 500
+
+
+# =====================================================
+# API KONTROL POMPA AUTO / MANUAL
+# =====================================================
+
+# GET: Dibaca oleh ESP32 dan dashboard
+@app.route("/api/control", methods=["GET"])
+def api_control_get():
+
+    try:
+
+        cursor = mysql.connection.cursor(
+            MySQLdb.cursors.DictCursor
+        )
+
+        cursor.execute("""
+            SELECT batas_min, batas_max
+            FROM settings
+            WHERE id=1
+        """)
+
+        setting = cursor.fetchone()
+        cursor.close()
+
+        batas_min = setting["batas_min"] if setting else 30
+        batas_max = setting["batas_max"] if setting else 60
+
+        return jsonify({
+            "status": "success",
+            "mode": mode_pompa,
+            "manual_status": perintah_manual,
+            "batas_min": batas_min,
+            "batas_max": batas_max
+        })
+
+    except Exception as e:
+
+        return jsonify({
+            "status": "error",
+            "message": str(e)
+        }), 500
+
+
+# POST: Digunakan website untuk mengubah mode
+@app.route("/api/control", methods=["POST"])
+def api_control_post():
+
+    global mode_pompa, perintah_manual
+
+    if "login" not in session:
+
+        return jsonify({
+            "status": "error",
+            "message": "Silakan login terlebih dahulu."
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+
+    mode = data.get("mode")
+    status = data.get("manual_status")
+
+    if mode not in ["AUTO", "MANUAL"]:
+
+        return jsonify({
+            "status": "error",
+            "message": "Mode harus AUTO atau MANUAL."
+        }), 400
+
+    if mode == "MANUAL":
+
+        if status not in ["ON", "OFF"]:
+
+            return jsonify({
+                "status": "error",
+                "message": "Perintah manual harus ON atau OFF."
+            }), 400
+
+        perintah_manual = status
+
+    mode_pompa = mode
+
+    return jsonify({
+        "status": "success",
+        "message": "Kontrol pompa berhasil diperbarui.",
+        "mode": mode_pompa,
+        "manual_status": perintah_manual
+    })
+
 
 # =====================================================
 # API SENSOR (POST)
-# Menerima JSON maupun Form Data
 # =====================================================
 
 @app.route("/api/sensor", methods=["POST"])
 def api_sensor():
 
     try:
-
-        # ------------------------------
-        # Jika ESP32 mengirim JSON
-        # ------------------------------
 
         if request.is_json:
 
@@ -615,85 +601,61 @@ def api_sensor():
             kelembapan = data.get("kelembapan")
             status_pompa = data.get("status_pompa")
 
-        # ------------------------------
-        # Jika menggunakan Form Data
-        # ------------------------------
-
         else:
 
             kelembapan = request.form.get("kelembapan")
             status_pompa = request.form.get("status_pompa")
 
-        # ------------------------------
-        # Validasi
-        # ------------------------------
-
         if kelembapan is None or status_pompa is None:
 
             return jsonify({
-
-                "status":"error",
-
-                "message":"Data tidak lengkap."
-
-            }),400
+                "status": "error",
+                "message": "Data tidak lengkap."
+            }), 400
 
         kelembapan = int(kelembapan)
 
-        if status_pompa not in ["ON","OFF"]:
+        if not 0 <= kelembapan <= 100:
 
             return jsonify({
+                "status": "error",
+                "message": "Kelembapan harus antara 0 sampai 100."
+            }), 400
 
-                "status":"error",
+        if status_pompa not in ["ON", "OFF"]:
 
-                "message":"Status pompa harus ON atau OFF."
-
-            }),400
-
-        # ------------------------------
-        # Simpan Database
-        # ------------------------------
+            return jsonify({
+                "status": "error",
+                "message": "Status pompa harus ON atau OFF."
+            }), 400
 
         cursor = mysql.connection.cursor()
 
         cursor.execute("""
-
             INSERT INTO sensor_data
-            (kelembapan,status_pompa)
-
-            VALUES(%s,%s)
-
-        """,(kelembapan,status_pompa))
+            (kelembapan, status_pompa)
+            VALUES (%s, %s)
+        """, (kelembapan, status_pompa))
 
         mysql.connection.commit()
 
         last_id = cursor.lastrowid
-
         cursor.close()
 
         return jsonify({
-
-            "status":"success",
-
-            "message":"Data berhasil disimpan",
-
-            "id":last_id,
-
-            "kelembapan":kelembapan,
-
-            "status_pompa":status_pompa
-
+            "status": "success",
+            "message": "Data berhasil disimpan",
+            "id": last_id,
+            "kelembapan": kelembapan,
+            "status_pompa": status_pompa
         })
 
     except Exception as e:
 
         return jsonify({
-
-            "status":"error",
-
-            "message":str(e)
-
-        }),500
+            "status": "error",
+            "message": str(e)
+        }), 500
 
 
 # =====================================================
@@ -703,7 +665,7 @@ def api_sensor():
 @app.errorhandler(404)
 def page_not_found(e):
 
-    return render_template("404.html"),404
+    return render_template("404.html"), 404
 
 
 # =====================================================
@@ -714,12 +676,9 @@ def page_not_found(e):
 def internal_error(e):
 
     return jsonify({
-
-        "status":"error",
-
-        "message":"Internal Server Error"
-
-    }),500
+        "status": "error",
+        "message": "Internal Server Error"
+    }), 500
 
 
 # =====================================================
@@ -729,11 +688,7 @@ def internal_error(e):
 if __name__ == "__main__":
 
     app.run(
-
         host="0.0.0.0",
-
-        port=5000,
-
-        debug=True
-
+        port=5008,
+        debug=False
     )

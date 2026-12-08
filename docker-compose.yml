@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    container_name: smart-irrigation-web
+    ports:
+      - "9091:5005"
+    environment:
+      - DB_HOST=db
+      - DB_USER=siswa_user
+      - DB_PASSWORD=siswa_pass
+      - DB_NAME=db_praktik
+    depends_on:
+      - db
+    restart: always
+
+  db:
+    image: mariadb:latest
+    container_name: smart-irrigation-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_rahasia
+      MYSQL_DATABASE: db_praktik
+      MYSQL_USER: siswa_user
+      MYSQL_PASSWORD: siswa_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql
+    restart: always
+
+volumes:
+  mysql_data:

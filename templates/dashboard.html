@@ -13,44 +13,107 @@ Dashboard Monitoring
     <!-- ================= HEADER ================= -->
 
     <div class="row mb-4">
-
         <div class="col-lg-12">
-
             <div class="card border-0 shadow-sm">
-
                 <div class="card-body">
-
                     <div class="d-flex justify-content-between align-items-center">
-
                         <div>
-
                             <h3 class="fw-bold text-success mb-1">
                                 🌱 Smart Irrigation Dashboard
                             </h3>
-
                             <p class="text-muted m-0">
                                 Monitoring Sistem Penyiraman Tanaman Berbasis IoT
                             </p>
-
                         </div>
 
                         <div>
-
                             <span class="badge bg-success fs-6">
                                 Sistem Aktif
                             </span>
-
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= KONTROL POMPA ================= -->
+
+    <div class="row mb-4">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-sliders text-success"></i>
+                                Kontrol Penyiraman
+                            </h5>
+
+                            <p class="text-muted mb-0">
+                                Pilih mode otomatis atau kendalikan pompa secara manual.
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="text-muted me-2">Mode saat ini:</span>
+                            <span id="modePompaBadge" class="badge bg-success fs-6">
+                                AUTO
+                            </span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button
+                            type="button"
+                            id="btnModeAuto"
+                            class="btn btn-success"
+                            onclick="ubahKontrolPompa('AUTO')">
+
+                            <i class="bi bi-robot"></i>
+                            Mode AUTO
+                        </button>
+
+                        <button
+                            type="button"
+                            id="btnManualOn"
+                            class="btn btn-outline-success"
+                            onclick="ubahKontrolPompa('MANUAL', 'ON')">
+
+                            <i class="bi bi-power"></i>
+                            MANUAL ON
+                        </button>
+
+                        <button
+                            type="button"
+                            id="btnManualOff"
+                            class="btn btn-outline-danger"
+                            onclick="ubahKontrolPompa('MANUAL', 'OFF')">
+
+                            <i class="bi bi-power"></i>
+                            MANUAL OFF
+                        </button>
 
                     </div>
 
+                    <small
+                        id="infoKontrolPompa"
+                        class="text-muted d-block mt-3">
+
+                        AUTO: pompa mengikuti kelembapan tanah dan batas pengaturan.
+
+                    </small>
+
                 </div>
-
             </div>
-
         </div>
-
     </div>
+
 
     <!-- ================= CARD ================= -->
 
@@ -59,174 +122,140 @@ Dashboard Monitoring
         <!-- CARD KELEMBAPAN -->
 
         <div class="col-lg-3 col-md-6">
-
             <div class="stat-card green">
 
                 <i class="bi bi-moisture"></i>
 
-                   <h2 id="kelembapan">
-
-                      {% if terbaru %}
-
-                       {{ terbaru.kelembapan }}%
-
-                        {% else %}
-
+                <h2 id="kelembapan">
+                    {% if terbaru %}
+                        {{ terbaru.kelembapan }}%
+                    {% else %}
                         0%
+                    {% endif %}
+                </h2>
 
-                        {% endif %}
-
-                     </h2>
                 <p>Kelembapan Tanah</p>
 
                 <div class="progress mt-3">
-
                     <div
+                        id="progressKelembapanCard"
                         class="progress-bar bg-light text-dark"
-
                         style="width:
-
                         {% if terbaru %}
-
-                        {{ terbaru.kelembapan }}
-
+                            {{ terbaru.kelembapan }}
                         {% else %}
-
-                        0
-
+                            0
                         {% endif %}%">
-
                     </div>
-
                 </div>
 
             </div>
-
         </div>
+
 
         <!-- CARD POMPA -->
 
         <div class="col-lg-3 col-md-6">
-
             <div class="stat-card blue">
 
                 <i class="bi bi-droplet-half"></i>
-                  
+
                 <h2 id="statusPompa">
-
-                   {% if terbaru %}
-
-                    {{ terbaru.status_pompa }}
-
-                     {% else %}
-
-                       OFF
-
-                      {% endif %}
-
-                       </h2>
+                    {% if terbaru %}
+                        {{ terbaru.status_pompa }}
+                    {% else %}
+                        OFF
+                    {% endif %}
+                </h2>
 
                 <p>Status Pompa Air</p>
 
-                {% if terbaru %}
+                <div id="badgePompa">
 
-                    {% if terbaru.status_pompa=="ON" %}
+                    {% if terbaru %}
 
-                        <span class="badge bg-success">
+                        {% if terbaru.status_pompa == "ON" %}
 
-                            Pompa Menyala
+                            <span class="badge bg-success">
+                                Pompa Menyala
+                            </span>
 
-                        </span>
+                        {% else %}
 
-                    {% else %}
+                            <span class="badge bg-danger">
+                                Pompa Mati
+                            </span>
 
-                        <span class="badge bg-danger">
-
-                            Pompa Mati
-
-                        </span>
+                        {% endif %}
 
                     {% endif %}
 
-                {% endif %}
+                </div>
 
             </div>
-
         </div>
+
 
         <!-- CARD TOTAL -->
 
         <div class="col-lg-3 col-md-6">
-
             <div class="stat-card orange">
 
                 <i class="bi bi-database-fill"></i>
-                  
-                  <h2 id="totalMonitoring">
 
-                     {{ total }}
-
-                  </h2>
+                <h2 id="totalMonitoring">
+                    {{ total }}
+                </h2>
 
                 <p>Total Monitoring</p>
 
             </div>
-
         </div>
+
 
         <!-- CARD UPDATE -->
 
         <div class="col-lg-3 col-md-6">
-
             <div class="stat-card red">
 
                 <i class="bi bi-clock-history"></i>
 
-                  <h5 id="updateTerakhir">
+                <h5 id="updateTerakhir">
 
-                   {% if terbaru %}
+                    {% if terbaru %}
+                        {{ terbaru.waktu }}
+                    {% else %}
+                        -
+                    {% endif %}
 
-                   {{ terbaru.waktu }}
-
-                   {% else %}
-
-                   -
-
-                   {% endif %}
-
-                  </h5>
+                </h5>
 
                 <p>Update Terakhir</p>
 
             </div>
-
         </div>
 
     </div>
-     <!-- ================= GRAFIK & INFORMASI ================= -->
+
+
+    <!-- ================= GRAFIK & INFORMASI ================= -->
 
     <div class="row mt-4">
 
-        <!-- Grafik -->
+        <!-- GRAFIK -->
 
         <div class="col-lg-8">
-
             <div class="chart-box">
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
 
                     <h5 class="fw-bold mb-0">
-
                         <i class="bi bi-graph-up-arrow text-success"></i>
-
                         Grafik Kelembapan Tanah
-
                     </h5>
 
                     <span class="badge bg-success">
-
                         Realtime
-
                     </span>
 
                 </div>
@@ -234,21 +263,18 @@ Dashboard Monitoring
                 <canvas id="myChart"></canvas>
 
             </div>
-
         </div>
 
-        <!-- Informasi -->
+
+        <!-- INFORMASI -->
 
         <div class="col-lg-4">
-
             <div class="card shadow-sm border-0 h-100">
 
                 <div class="card-body">
 
                     <h5 class="fw-bold">
-
                         Informasi Sistem
-
                     </h5>
 
                     <hr>
@@ -256,59 +282,37 @@ Dashboard Monitoring
                     <table class="table table-borderless">
 
                         <tr>
-
                             <td>Status Sistem</td>
-
                             <td>
-
                                 <span class="badge bg-success">
-
                                     Online
-
                                 </span>
-
                             </td>
-
                         </tr>
 
                         <tr>
-
                             <td>Framework</td>
-
                             <td>Flask</td>
-
                         </tr>
 
                         <tr>
-
                             <td>Database</td>
-
                             <td>MySQL</td>
-
                         </tr>
 
                         <tr>
-
                             <td>Microcontroller</td>
-
                             <td>ESP32</td>
-
                         </tr>
 
                         <tr>
-
                             <td>Sensor</td>
-
                             <td>Capacitive Soil Moisture</td>
-
                         </tr>
 
                         <tr>
-
                             <td>Komunikasi</td>
-
                             <td>WiFi</td>
-
                         </tr>
 
                     </table>
@@ -316,91 +320,72 @@ Dashboard Monitoring
                     <hr>
 
                     <h6 class="fw-bold">
-
                         Kondisi Tanah
-
                     </h6>
 
-                    {% if terbaru %}
+                    <div id="kondisiTanah">
 
-                        {% if terbaru.kelembapan < 30 %}
+                        {% if terbaru %}
 
-                        <div class="alert alert-danger">
+                            {% if terbaru.kelembapan <= (setting.batas_min if setting else 30) %}
 
-                            <i class="bi bi-exclamation-triangle-fill"></i>
+                                <div class="alert alert-danger">
+                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                    Tanah Sangat Kering
+                                </div>
 
-                            Tanah Sangat Kering
+                            {% elif terbaru.kelembapan < (setting.batas_max if setting else 60) %}
 
-                        </div>
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-moisture"></i>
+                                    Kelembapan Sedang
+                                </div>
 
-                        {% elif terbaru.kelembapan < 60 %}
+                            {% else %}
 
-                        <div class="alert alert-warning">
+                                <div class="alert alert-success">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Tanah Lembap
+                                </div>
 
-                            <i class="bi bi-moisture"></i>
-
-                            Kelembapan Sedang
-
-                        </div>
+                            {% endif %}
 
                         {% else %}
 
-                        <div class="alert alert-success">
-
-                            <i class="bi bi-check-circle-fill"></i>
-
-                            Tanah Lembap
-
-                        </div>
+                            <div class="alert alert-secondary">
+                                Belum ada data sensor.
+                            </div>
 
                         {% endif %}
 
-                    {% else %}
+                    </div>
 
-                        <div class="alert alert-secondary">
 
-                            Belum ada data sensor.
-
-                        </div>
-
-                    {% endif %}
+                    <!-- PROGRESS KELEMBAPAN -->
 
                     <div class="mt-3">
 
                         <label class="fw-semibold">
-
                             Persentase Kelembapan
-
                         </label>
 
                         <div class="progress mt-2" style="height:18px;">
 
                             <div
-
+                                id="progressKelembapanDetail"
                                 class="progress-bar bg-success"
-
                                 role="progressbar"
-
                                 style="width:
-
                                 {% if terbaru %}
-
                                     {{ terbaru.kelembapan }}
-
                                 {% else %}
-
                                     0
-
                                 {% endif %}%">
 
                                 {% if terbaru %}
-
                                     {{ terbaru.kelembapan }}%
-
                                 {% else %}
-
                                     0%
-
                                 {% endif %}
 
                             </div>
@@ -410,14 +395,13 @@ Dashboard Monitoring
                     </div>
 
                 </div>
-
             </div>
-
         </div>
 
     </div>
 
-    <!-- ================= TABEL ================= -->
+
+    <!-- ================= TABEL MONITORING ================= -->
 
     <div class="row mt-4">
 
@@ -428,11 +412,8 @@ Dashboard Monitoring
                 <div class="card-header bg-success text-white">
 
                     <h5 class="m-0">
-
                         <i class="bi bi-table"></i>
-
                         Data Monitoring Terbaru
-
                     </h5>
 
                 </div>
@@ -446,83 +427,65 @@ Dashboard Monitoring
                             <thead>
 
                                 <tr>
-
                                     <th>No</th>
-
                                     <th>Kelembapan</th>
-
                                     <th>Status Pompa</th>
-
                                     <th>Waktu</th>
-
                                 </tr>
 
                             </thead>
 
-                            <tbody>
-{% if sensor %}
+                            <tbody id="tabelMonitoring">
 
-{% for data in sensor %}
+                                {% if sensor %}
 
-<tr>
+                                    {% for data in sensor %}
 
-    <td>{{ loop.index }}</td>
+                                        <tr>
 
-    <td>
+                                            <td>{{ loop.index }}</td>
 
-        <span class="fw-bold text-success">
+                                            <td>
+                                                <span class="fw-bold text-success">
+                                                    {{ data.kelembapan }}%
+                                                </span>
+                                            </td>
 
-            {{ data.kelembapan }}%
+                                            <td>
 
-        </span>
+                                                {% if data.status_pompa == "ON" %}
 
-    </td>
+                                                    <span class="badge bg-success">
+                                                        ON
+                                                    </span>
 
-    <td>
+                                                {% else %}
 
-        {% if data.status_pompa == "ON" %}
+                                                    <span class="badge bg-danger">
+                                                        OFF
+                                                    </span>
 
-            <span class="badge bg-success">
+                                                {% endif %}
 
-                ON
+                                            </td>
 
-            </span>
+                                            <td>
+                                                {{ data.waktu }}
+                                            </td>
 
-        {% else %}
+                                        </tr>
 
-            <span class="badge bg-danger">
+                                    {% endfor %}
 
-                OFF
+                                {% else %}
 
-            </span>
+                                    <tr>
+                                        <td colspan="4" class="text-center">
+                                            Belum ada data monitoring.
+                                        </td>
+                                    </tr>
 
-        {% endif %}
-
-    </td>
-
-    <td>
-
-        {{ data.waktu }}
-
-    </td>
-
-</tr>
-
-{% endfor %}
-
-{% else %}
-
-<tr>
-
-    <td colspan="4" class="text-center">
-
-        Belum ada data monitoring.
-
-    </td>
-
-</tr>
-
-{% endif %}
+                                {% endif %}
 
                             </tbody>
 
@@ -542,124 +505,405 @@ Dashboard Monitoring
 
 {% endblock %}
 
+
 {% block script %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 
-const ctx=document.getElementById('myChart');
+// =====================================================
+// GRAFIK
+// =====================================================
 
-new Chart(ctx,{
+const ctx = document.getElementById("myChart");
 
-type:'line',
+const chart = new Chart(ctx, {
 
-data:{
+    type: "line",
 
-labels:[
-'08.00',
-'08.30',
-'09.00',
-'09.30',
-'10.00',
-'10.30'
-],
+    data: {
 
-datasets:[{
+        labels: [
+            "08.00",
+            "08.30",
+            "09.00",
+            "09.30",
+            "10.00",
+            "10.30"
+        ],
 
-label:'Kelembapan Tanah (%)',
+        datasets: [{
 
-data:[35,42,38,50,47,60],
+            label: "Kelembapan Tanah (%)",
 
-borderColor:'#2e7d32',
+            data: [35, 42, 38, 50, 47, 60],
 
-backgroundColor:'rgba(46,125,50,.15)',
+            borderColor: "#2e7d32",
 
-fill:true,
+            backgroundColor: "rgba(46,125,50,.15)",
 
-borderWidth:3,
+            fill: true,
 
-pointRadius:5,
+            borderWidth: 3,
 
-pointHoverRadius:7,
+            pointRadius: 5,
 
-tension:.4
+            pointHoverRadius: 7,
 
-}]
+            tension: 0.4
 
-},
+        }]
 
-options:{
+    },
 
-responsive:true,
+    options: {
 
-maintainAspectRatio:false,
+        responsive: true,
 
-plugins:{
+        maintainAspectRatio: false,
 
-legend:{
+        plugins: {
 
-display:true
+            legend: {
+                display: true
+            }
 
-}
+        },
 
-},
+        scales: {
 
-scales:{
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
 
-y:{
+        }
 
-beginAtZero:true,
-
-max:100
-
-}
-
-}
-
-}
+    }
 
 });
 
-// Auto Refresh Dashboard setiap 5 detik
 
-//----------------------------------------------------
-// DASHBOARD REALTIME
-//----------------------------------------------------
+// =====================================================
+// KONTROL POMPA AUTO / MANUAL
+// =====================================================
 
-async function loadDashboard(){
+let batasMinimum = 30;
+let batasMaksimum = 60;
 
-    try{
 
-        const response = await fetch("/api/dashboard");
+// Mengambil status kontrol dari Flask
+async function loadKontrolPompa() {
+
+    try {
+
+        const response = await fetch("/api/control", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Gagal mengambil status kontrol pompa");
+        }
 
         const data = await response.json();
 
-        document.getElementById("kelembapan").innerHTML =
-        data.kelembapan + "%";
+        batasMinimum = Number(data.batas_min);
+        batasMaksimum = Number(data.batas_max);
 
-        document.getElementById("statusPompa").innerHTML =
-        data.status_pompa;
+        const badge = document.getElementById("modePompaBadge");
+        const info = document.getElementById("infoKontrolPompa");
 
-        document.getElementById("totalMonitoring").innerHTML =
-        data.total;
+        if (data.mode === "AUTO") {
 
-        document.getElementById("updateTerakhir").innerHTML =
-        data.waktu;
+            badge.textContent = "AUTO";
+            badge.className = "badge bg-success fs-6";
 
-    }
+            info.textContent =
+                `AUTO: pompa ON saat kelembapan ≤ ${batasMinimum}% dan OFF saat kelembapan ≥ ${batasMaksimum}%.`;
 
-    catch(err){
+        } else {
 
-        console.log(err);
+            badge.textContent = "MANUAL";
+            badge.className = "badge bg-warning text-dark fs-6";
+
+            info.textContent =
+                `MANUAL: perintah terakhir dari website adalah ${data.manual_status}.`;
+
+        }
+
+        document.getElementById("btnModeAuto").className =
+            data.mode === "AUTO"
+                ? "btn btn-success"
+                : "btn btn-outline-success";
+
+        document.getElementById("btnManualOn").className =
+            data.mode === "MANUAL" && data.manual_status === "ON"
+                ? "btn btn-success"
+                : "btn btn-outline-success";
+
+        document.getElementById("btnManualOff").className =
+            data.mode === "MANUAL" && data.manual_status === "OFF"
+                ? "btn btn-danger"
+                : "btn btn-outline-danger";
+
+    } catch (err) {
+
+        console.error("Gagal memuat kontrol pompa:", err);
 
     }
 
 }
 
+
+// Mengirim perintah dari website ke Flask
+async function ubahKontrolPompa(mode, manualStatus = null) {
+
+    try {
+
+        const payload = {
+            mode: mode
+        };
+
+        if (manualStatus !== null) {
+            payload.manual_status = manualStatus;
+        }
+
+        const response = await fetch("/api/control", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(payload)
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Gagal mengubah kontrol pompa"
+            );
+        }
+
+        await loadKontrolPompa();
+
+        alert(data.message);
+
+    } catch (err) {
+
+        alert(err.message);
+
+        console.error("Kontrol pompa gagal:", err);
+
+    }
+
+}
+
+
+// =====================================================
+// DASHBOARD REALTIME
+// Mengambil data setiap 3 detik tanpa reload
+// =====================================================
+
+async function loadDashboard() {
+
+    try {
+
+        // Perbarui status kontrol pompa
+        await loadKontrolPompa();
+
+
+        // Ambil ringkasan dashboard
+        const response = await fetch("/api/dashboard", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Gagal mengambil data dashboard");
+        }
+
+        const data = await response.json();
+
+        const kelembapan = Number(data.kelembapan) || 0;
+        const statusPompa = data.status_pompa || "OFF";
+
+
+        // Update angka kelembapan
+        document.getElementById("kelembapan").textContent =
+            kelembapan + "%";
+
+
+        // Update progress bar kartu kelembapan
+        const progressCard = document.getElementById(
+            "progressKelembapanCard"
+        );
+
+        progressCard.style.width = kelembapan + "%";
+
+        progressCard.setAttribute(
+            "aria-valuenow",
+            kelembapan
+        );
+
+
+        // Update status pompa
+        document.getElementById("statusPompa").textContent =
+            statusPompa;
+
+
+        const badgePompa = document.getElementById("badgePompa");
+
+        badgePompa.innerHTML = statusPompa === "ON"
+            ? '<span class="badge bg-success">Pompa Menyala</span>'
+            : '<span class="badge bg-danger">Pompa Mati</span>';
+
+
+        // Update total data dan waktu terakhir
+        document.getElementById("totalMonitoring").textContent =
+            data.total;
+
+        document.getElementById("updateTerakhir").textContent =
+            data.waktu;
+
+
+        // Update kondisi tanah berdasarkan pengaturan
+        const kondisiTanah = document.getElementById("kondisiTanah");
+
+        if (kelembapan <= batasMinimum) {
+
+            kondisiTanah.innerHTML =
+                '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> Tanah Sangat Kering</div>';
+
+        } else if (kelembapan < batasMaksimum) {
+
+            kondisiTanah.innerHTML =
+                '<div class="alert alert-warning"><i class="bi bi-moisture"></i> Kelembapan Sedang</div>';
+
+        } else {
+
+            kondisiTanah.innerHTML =
+                '<div class="alert alert-success"><i class="bi bi-check-circle-fill"></i> Tanah Lembap</div>';
+
+        }
+
+
+        // Update progress bar detail
+        const progressDetail = document.getElementById(
+            "progressKelembapanDetail"
+        );
+
+        progressDetail.style.width = kelembapan + "%";
+
+        progressDetail.textContent = kelembapan + "%";
+
+        progressDetail.setAttribute(
+            "aria-valuenow",
+            kelembapan
+        );
+
+
+        // Ambil seluruh riwayat sensor
+        const historyResponse = await fetch("/api/history", {
+            cache: "no-store"
+        });
+
+        if (!historyResponse.ok) {
+            throw new Error("Gagal mengambil riwayat sensor");
+        }
+
+        const history = await historyResponse.json();
+
+
+        // Update tabel monitoring
+        const tbody = document.getElementById("tabelMonitoring");
+
+        if (history.length > 0) {
+
+            tbody.innerHTML = history.map((item, index) => `
+
+                <tr>
+
+                    <td>${index + 1}</td>
+
+                    <td>
+                        <span class="fw-bold text-success">
+                            ${item.kelembapan}%
+                        </span>
+                    </td>
+
+                    <td>
+
+                        ${item.status_pompa === "ON"
+
+                            ? '<span class="badge bg-success">ON</span>'
+
+                            : '<span class="badge bg-danger">OFF</span>'
+
+                        }
+
+                    </td>
+
+                    <td>${item.waktu}</td>
+
+                </tr>
+
+            `).join("");
+
+
+            // Update grafik berdasarkan 10 data terbaru
+            const dataGrafik = history
+                .slice(0, 10)
+                .reverse();
+
+            chart.data.labels = dataGrafik.map(
+                item => item.waktu
+            );
+
+            chart.data.datasets[0].data = dataGrafik.map(
+                item => Number(item.kelembapan)
+            );
+
+            chart.update();
+
+        } else {
+
+            tbody.innerHTML = `
+
+                <tr>
+
+                    <td colspan="4" class="text-center">
+                        Belum ada data monitoring.
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+
+    } catch (err) {
+
+        console.error(
+            "Gagal memperbarui dashboard:",
+            err
+        );
+
+    }
+
+}
+
+
+// =====================================================
+// JALANKAN DASHBOARD
+// =====================================================
+
 loadDashboard();
 
-setInterval(loadDashboard,3000);
+setInterval(loadDashboard, 3000);
 
 </script>
 
